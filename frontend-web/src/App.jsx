@@ -354,30 +354,51 @@ function Publica() {
 }
 
 /* ---------- COTIZADOR ---------- */
+/* ---------- COTIZADOR ---------- */
+function calcularCotizacionDurango({ estilo, tamano, zona, color, detalle }) {
+  const cm = Math.max(1, Math.min(100, Number(tamano) || 1));
+
+  const tarifasEstilo = {
+    lettering: { base: 300, porCm: 45 },
+    anime: { base: 400, porCm: 65 },
+    realista: { base: 500, porCm: 85 }
+  };
+
+  const multZona = {
+    brazo: 1.0,
+    pierna: 1.05,
+    costillas: 1.15,
+    cuello: 1.2
+  };
+
+  const multDetalle = {
+    bajo: 0.9,
+    medio: 1.0,
+    alto: 1.18
+  };
+
+  const tarifa = tarifasEstilo[estilo] || tarifasEstilo.anime;
+  const factorZona = multZona[zona] || 1.0;
+  const factorColor = color === 'color' ? 1.2 : 1.0;
+  const factorDetalle = multDetalle[detalle] || 1.0;
+
+  const subtotal = (tarifa.base + cm * tarifa.porCm) * factorZona * factorColor * factorDetalle;
+
+  const minimo = Math.max(450, Math.round((subtotal * 0.92) / 50) * 50);
+  const maximo = Math.max(minimo + 150, Math.round((subtotal * 1.12) / 50) * 50);
+
+  return { minimo, maximo };
+}
+
 function Cotizador({ onEstimado }) {
   const [f, setF] = useState({ estilo: 'anime', tamano: 10, zona: 'brazo', color: 'byn', detalle: 'medio' });
-  const [precio, setPrecio] = useState({ minimo: 1000, maximo: 1550 });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
+  const precio = useMemo(() => calcularCotizacionDurango(f), [f]);
+
   useEffect(() => {
-    const mult = f.detalle === 'alto' ? 1.2 : f.detalle === 'bajo' ? 0.9 : 1;
-    api
-      .post('/cotizar', {
-        estilo: f.estilo,
-        tamano_cm: Number(f.tamano) || 1,
-        zona_cuerpo: f.zona,
-        a_color: f.color === 'color'
-      })
-      .then((r) => {
-        const p = {
-          minimo: Math.max(600, Math.round(r.data.minimo * mult)),
-          maximo: Math.max(800, Math.round(r.data.maximo * mult))
-        };
-        setPrecio(p);
-        onEstimado({ estilo: f.estilo, tamano: Number(f.tamano) || 10, minimo: p.minimo });
-      })
-      .catch(() => {});
-  }, [f]);
+    onEstimado({ estilo: f.estilo, tamano: Number(f.tamano) || 10, minimo: precio.minimo });
+  }, [f.estilo, f.tamano, precio.minimo]);
 
   const Sel = ({ k, label, opts }) => (
     <div className="field-group">
@@ -416,7 +437,7 @@ function Cotizador({ onEstimado }) {
           <div className="price-range">
             ${precio.minimo.toLocaleString('es-MX')} – ${precio.maximo.toLocaleString('es-MX')} MXN
           </div>
-          <p className="price-note">Estimación sin compromiso. Tatuaje mínimo: $600 MXN.</p>
+          <p className="price-note">Estimación sin compromiso. Tatuaje mínimo: $450 MXN.</p>
           <a href="#citas" className="btn-gold">PEDIR CITA</a>
         </div>
       </div>
