@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { api, horasDe, iso } from './api';
-import Admin, { Burbujas } from './Admin';
+import Admin, { Burbujas } from './admin';
 import PanelTatuador from './PanelTatuador';
 import './styles.css';
 
