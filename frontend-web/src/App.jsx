@@ -57,85 +57,85 @@ const TRABAJOS_LOCALES = [
     id: 7,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista1.jpg'
+    imagen_url: '/tatuajes/Realista1.jpg'
   },
   {
     id: 8,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista2.jpg'
+    imagen_url: '/tatuajes/Realista2.jpg'
   },
   {
     id: 9,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista3.jpg'
+    imagen_url: '/tatuajes/Realista3.jpg'
   },
   {
     id: 10,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista4.jpg'
+    imagen_url: '/tatuajes/Realista4.jpg'
   },
   {
     id: 11,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista5.jpg'
+    imagen_url: '/tatuajes/Realista5.jpg'
   },
   {
     id: 12,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista6.jpg'
+    imagen_url: '/tatuajes/Realista6.jpg'
   },
   {
     id: 13,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista7.jpg'
+    imagen_url: '/tatuajes/Realista7.jpg'
   },
   {
     id: 14,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista8.jpg'
+    imagen_url: '/tatuajes/Realista8.jpg'
   },
   {
     id: 15,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista9.jpg'
+    imagen_url: '/tatuajes/Realista9.jpg'
   },
   {
     id: 16,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista10.jpg'
+    imagen_url: '/tatuajes/Realista10.jpg'
   },
   {
     id: 17,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista11.jpg'
+    imagen_url: '/tatuajes/Realista11.jpg'
   },
   {
     id: 18,
     categoria: 'realista',
     titulo: 'Sombras en negro y gris',
-    imagen_url: '/tatuajes/realista12.jpg'
+    imagen_url: '/tatuajes/Realista12.jpg'
   },
   {
     id: 19,
     categoria: 'realista',
     titulo: 'sombras en negro y gris',
-    imagen_url: '/tatuajes/realista13.jpg'
+    imagen_url: '/tatuajes/Realista13.jpg'
   },
   {
     id: 20,
     categoria: 'realista',
     titulo: 'sombras en negro y gris',
-    imagen_url: '/tatuajes/realista14.png'
+    imagen_url: '/tatuajes/Realista14.png'
   },
   {
     id: 21,
