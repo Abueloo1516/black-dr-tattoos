@@ -1,8 +1,46 @@
 import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:4000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 const HORARIOS = ['10:00', '12:00', '15:00', '17:00'];
+
+// Cálculo local con tarifas ajustadas a Durango, Dgo. (MXN)
+function calcularCotizacionDurango({ estilo, tamano_cm, zona_cuerpo, a_color, detalle }) {
+  const cm = Math.max(1, Math.min(100, Number(tamano_cm) || 1));
+
+  // Tarifa base y costo por cm según estilo (precios accesibles en Durango)
+  const tarifasEstilo = {
+    lettering: { base: 300, porCm: 45 },
+    anime: { base: 400, porCm: 65 },
+    realista: { base: 500, porCm: 85 }
+  };
+
+  const multZona = {
+    brazo: 1.0,
+    pierna: 1.05,
+    costillas: 1.15,
+    cuello: 1.2
+  };
+
+  const multDetalle = {
+    bajo: 0.9,
+    medio: 1.0,
+    alto: 1.18
+  };
+
+  const tarifa = tarifasEstilo[estilo] || tarifasEstilo.anime;
+  const factorZona = multZona[zona_cuerpo] || 1.0;
+  const factorColor = a_color ? 1.2 : 1.0;
+  const factorDetalle = multDetalle[detalle] || 1.0;
+
+  const subtotal = (tarifa.base + cm * tarifa.porCm) * factorZona * factorColor * factorDetalle;
+
+  // Redondear a múltiplos de $50 MXN con mínimo de $450 MXN
+  const minimo = Math.max(450, Math.round((subtotal * 0.92) / 50) * 50);
+  const maximo = Math.max(minimo + 150, Math.round((subtotal * 1.12) / 50) * 50);
+
+  return { minimo, maximo, moneda: 'MXN' };
+}
 
 export default function CotizadorCitas() {
   // Portafolio
@@ -15,11 +53,19 @@ export default function CotizadorCitas() {
   const [zonaCuerpo, setZonaCuerpo] = useState('brazo');
   const [colorModo, setColorModo] = useState('byn'); // 'byn' | 'color'
   const [detalle, setDetalle] = useState('medio'); // 'bajo' | 'medio' | 'alto'
-  const [cotizacion, setCotizacion] = useState({
-    minimo: 1000,
-    maximo: 1550,
-    moneda: 'MXN'
-  });
+
+  // Cotización calculada al instante (sin depender de localhost)
+  const cotizacion = useMemo(
+    () =>
+      calcularCotizacionDurango({
+        estilo,
+        tamano_cm: tamano,
+        zona_cuerpo: zonaCuerpo,
+        a_color: colorModo === 'color',
+        detalle
+      }),
+    [estilo, tamano, zonaCuerpo, colorModo, detalle]
+  );
 
   // Citas y disponibilidad
   const [fechasOcupadas, setFechasOcupadas] = useState([]);
@@ -38,11 +84,13 @@ export default function CotizadorCitas() {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
       const iso = d.toISOString().split('T')[0];
-      const etiqueta = d.toLocaleDateString('es-MX', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short'
-      }).replace('.', '');
+      const etiqueta = d
+        .toLocaleDateString('es-MX', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short'
+        })
+        .replace('.', '');
       dias.push({ iso, etiqueta });
     }
     return dias;
@@ -62,28 +110,6 @@ export default function CotizadorCitas() {
       .then((res) => setFechasOcupadas(Array.isArray(res.data) ? res.data : []))
       .catch(() => setFechasOcupadas([]));
   }, []);
-
-  // Recalcular estimado usando el endpoint /api/cotizar
-  useEffect(() => {
-    const multDetalle = detalle === 'alto' ? 1.2 : detalle === 'bajo' ? 0.9 : 1;
-    axios
-      .post(`${API_URL}/cotizar`, {
-        estilo,
-        tamano_cm: Number(tamano) || 1,
-        zona_cuerpo: zonaCuerpo,
-        a_color: colorModo === 'color'
-      })
-      .then((res) => {
-        if (res.data?.minimo && res.data?.maximo) {
-          setCotizacion({
-            minimo: Math.max(600, Math.round(res.data.minimo * multDetalle)),
-            maximo: Math.max(800, Math.round(res.data.maximo * multDetalle)),
-            moneda: res.data.moneda || 'MXN'
-          });
-        }
-      })
-      .catch(() => {});
-  }, [estilo, tamano, zonaCuerpo, colorModo, detalle]);
 
   const diaEstaOcupado = (isoDate) =>
     fechasOcupadas.some((c) => c.fecha && String(c.fecha).startsWith(isoDate));
@@ -129,7 +155,7 @@ export default function CotizadorCitas() {
       <header className="topbar">
         <div>
           <div className="brand-title">BLACK DR. TATTOOS</div>
-          <div className="brand-sub">JESÚS SILVA</div>
+          <div className="brand-sub">JESÚS SILVA · DURANGO, DGO.</div>
         </div>
         <nav className="nav-links">
           <a href="#galeria">GALERÍA</a>
@@ -142,7 +168,7 @@ export default function CotizadorCitas() {
       {/* HERO */}
       <section className="hero">
         <div className="hero-content">
-          <p className="eyebrow">JESÚS SILVA · TATUADOR</p>
+          <p className="eyebrow">JESÚS SILVA · TATUADOR EN DURANGO</p>
           <h1 className="hero-title">
             Tinta con intención.
             <br />
@@ -240,8 +266,8 @@ export default function CotizadorCitas() {
           <span>CUESTA?</span>
         </h2>
         <p className="section-sub">
-          Un rango aproximado en pesos mexicanos. El tatuador confirma el precio final al ver tu
-          idea.
+          Un rango aproximado en pesos mexicanos (tarifas Durango, Dgo.). El tatuador confirma el
+          precio final al ver tu idea.
         </p>
 
         <div className="two-col">
@@ -301,7 +327,7 @@ export default function CotizadorCitas() {
               {cotizacion.maximo.toLocaleString('es-MX')} {cotizacion.moneda}
             </div>
             <p className="price-note">
-              Estimación sin compromiso. Tatuaje mínimo: $600 MXN.
+              Estimación sin compromiso. Tatuaje mínimo: $450 MXN.
             </p>
             <a href="#citas" className="btn-gold">
               PEDIR CITA
